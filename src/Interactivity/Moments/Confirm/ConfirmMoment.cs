@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using DSharpPlus.Entities;
 using OoLunar.DocBot.Interactivity.Moments.Idle;
@@ -20,7 +19,7 @@ namespace OoLunar.DocBot.Interactivity.Moments.Confirm
 
             DiscordInteractionResponseBuilder responseBuilder = new(new DiscordMessageBuilder(interaction.Message));
             responseBuilder.ClearComponents();
-            responseBuilder.AddComponents(interaction.Message.Components.Mutate<DiscordButtonComponent>(
+            responseBuilder.AddActionRowComponents(interaction.Message.Components.Mutate<DiscordButtonComponent>(
                 button => button.CustomId.StartsWith(Id.ToString(), StringComparison.Ordinal) && !button.Disabled,
                 button =>
                 {
@@ -31,7 +30,7 @@ namespace OoLunar.DocBot.Interactivity.Moments.Confirm
 
                     return button.Disable();
                 }
-            ).Cast<DiscordActionRowComponent>());
+            ));
 
             await interaction.CreateResponseAsync(DiscordInteractionResponseType.UpdateMessage, responseBuilder);
         }

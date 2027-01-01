@@ -30,7 +30,7 @@ namespace OoLunar.DocBot.Interactivity.Moments.Pagination
                 case "stop":
                     Page page = Pages[CurrentPageIndex];
                     CurrentPageIndex = -1;
-                    await interaction.CreateResponseAsync(DiscordInteractionResponseType.UpdateMessage, new(page.CreateMessage(this)));
+                    await interaction.CreateResponseAsync(DiscordInteractionResponseType.UpdateMessage, new DiscordInteractionResponseBuilder(page.CreateMessage(this)));
                     return;
                 case "next":
                     CurrentPageIndex = Math.Min(CurrentPageIndex + 1, Pages.Count - 1);

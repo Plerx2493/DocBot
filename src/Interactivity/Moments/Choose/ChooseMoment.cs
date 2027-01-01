@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using DSharpPlus.Entities;
 using OoLunar.DocBot.Interactivity.Moments.Idle;
@@ -24,7 +23,7 @@ namespace OoLunar.DocBot.Interactivity.Moments.Choose
 
             DiscordInteractionResponseBuilder responseBuilder = new(new DiscordMessageBuilder(interaction.Message));
             responseBuilder.ClearComponents();
-            responseBuilder.AddComponents(interaction.Message.Components.Mutate<DiscordSelectComponent>(
+            responseBuilder.AddActionRowComponents(interaction.Message.Components.Mutate<DiscordSelectComponent>(
                 select => select.CustomId.StartsWith(Id.ToString(), StringComparison.Ordinal),
                 select =>
                 {
@@ -42,7 +41,7 @@ namespace OoLunar.DocBot.Interactivity.Moments.Choose
 
                     return new DiscordSelectComponent(select.CustomId, select.Placeholder, options, true, select.MinimumSelectedValues ?? 1, select.MaximumSelectedValues ?? 1);
                 }
-            ).Cast<DiscordActionRowComponent>());
+            ));
 
             await interaction.CreateResponseAsync(DiscordInteractionResponseType.UpdateMessage, responseBuilder);
         }

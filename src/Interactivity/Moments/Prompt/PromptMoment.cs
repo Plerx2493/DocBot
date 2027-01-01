@@ -17,7 +17,12 @@ namespace OoLunar.DocBot.Interactivity.Moments.Prompt
             // If this is a modal submit
             if (interaction.Type == DiscordInteractionType.ModalSubmit)
             {
-                DiscordTextInputComponent? textInputComponent = interaction.Data.TextInputComponents?.FirstOrDefault(component => component.CustomId == Id.ToString());
+                // Text inputs are wrapped in label components within modals
+                DiscordTextInputComponent? textInputComponent = interaction.Data.Components?
+                    .OfType<DiscordLabelComponent>()
+                    .Select(label => label.Component)
+                    .OfType<DiscordTextInputComponent>()
+                    .FirstOrDefault(component => component.CustomId == Id.ToString());
                 if (textInputComponent is null)
                 {
                     return;
@@ -42,10 +47,10 @@ namespace OoLunar.DocBot.Interactivity.Moments.Prompt
                     }
 
                     // Send the modal
-                    await interaction.CreateResponseAsync(DiscordInteractionResponseType.Modal, new DiscordInteractionResponseBuilder()
+                    await interaction.CreateResponseAsync(DiscordInteractionResponseType.Modal, new DiscordModalBuilder()
                         .WithTitle(Question)
                         .WithCustomId(Id.ToString())
-                        .AddComponents(ComponentCreator.CreateModalPromptButton(Question, Placeholder, Id))
+                        .AddTextInput(ComponentCreator.CreateModalPromptButton(Question, Placeholder, Id), Question)
                     );
                 }
                 else if (interaction.Type == DiscordInteractionType.ModalSubmit)
@@ -53,9 +58,9 @@ namespace OoLunar.DocBot.Interactivity.Moments.Prompt
                     // Update the text button to a disabled state
                     DiscordWebhookBuilder responseBuilder = new(new DiscordMessageBuilder(interaction.Message));
                     responseBuilder.ClearComponents();
-                    responseBuilder.AddComponents(interaction.Message.Components.Mutate<DiscordButtonComponent>(
+                    responseBuilder.AddActionRowComponents(interaction.Message.Components.Mutate<DiscordButtonComponent>(
                         button => button.CustomId == findButton.CustomId,
-                        button => button.Disable()).Cast<DiscordActionRowComponent>());
+                        button => button.Disable()));
 
                     await interaction.EditOriginalResponseAsync(responseBuilder);
                 }

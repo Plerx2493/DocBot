@@ -45,7 +45,7 @@ namespace OoLunar.DocBot.Interactivity.Moments.Prompt
             data.Message = await member.SendMessageAsync(new DiscordMessageBuilder()
                 .WithAllowedMentions(Mentions.None)
                 .WithContent(question)
-                .AddActionRowComponent(new DiscordActionRowComponent([button]))
+                .AddActionRowComponent(button)
             );
 
             await data.TaskCompletionSource.Task;
@@ -89,7 +89,7 @@ namespace OoLunar.DocBot.Interactivity.Moments.Prompt
                 DiscordMessageBuilder builder = new DiscordMessageBuilder()
                     .WithAllowedMentions(Mentions.None)
                     .WithContent(question)
-                    .AddActionRowComponent(new DiscordActionRowComponent([button]));
+                    .AddActionRowComponent(button);
 
                 await textContext.RespondAsync(builder);
                 data.Message = textContext.Response;
@@ -104,7 +104,7 @@ namespace OoLunar.DocBot.Interactivity.Moments.Prompt
                 await slashContext.RespondWithModalAsync(new DiscordModalBuilder()
                     .WithTitle(question)
                     .WithCustomId(id.ToString())
-                    .AddTextInput(componentCreator.CreateModalPromptButton(question, placeholder, id))
+                    .AddTextInput(componentCreator.CreateModalPromptButton(question, placeholder, id), question)
                 );
             }
             else

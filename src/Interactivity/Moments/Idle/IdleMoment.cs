@@ -26,18 +26,7 @@ namespace OoLunar.DocBot.Interactivity.Moments.Idle
                 // Clear the components cause we're going to copy them over.
                 // Copying is necessary due to DisableComponent's behavior, see impl.
                 messageBuilder.ClearComponents();
-                foreach (DiscordComponent component in DisableComponents(Id.ToString(), Message.Components))
-                {
-                    // We do this because ARC has it's own overload
-                    if (component is DiscordActionRowComponent row)
-                    {
-                        messageBuilder.AddActionRowComponent(row);
-                    }
-                    else
-                    {
-                        messageBuilder.AddComponents(component);
-                    }
-                }
+                messageBuilder.AddActionRowComponents(DisableComponents(Id.ToString(), Message.Components));
 
                 // Disable the component
                 await Message.ModifyAsync(messageBuilder);

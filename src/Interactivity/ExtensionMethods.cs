@@ -18,5 +18,16 @@ namespace OoLunar.DocBot.Interactivity
                 };
             }
         }
+
+        public static T AddActionRowComponents<T>(this BaseDiscordMessageBuilder<T> builder, IEnumerable<DiscordComponent> components) where T : BaseDiscordMessageBuilder<T>
+        {
+            // Interactivity messages don't use V2 components, so every top-level component is an action row.
+            foreach (DiscordComponent component in components)
+            {
+                builder.AddActionRowComponent((DiscordActionRowComponent)component);
+            }
+
+            return (T)builder;
+        }
     }
 }
