@@ -9,11 +9,12 @@ jobs:
   publish-docker-image:
     name: Publish Docker Image
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - name: Get Previous tag
         id: previoustag
         uses: WyriHaximus/github-action-get-previous-tag@master
@@ -34,5 +35,5 @@ jobs:
           push: true
           build-args: VERSION=${{ steps.previoustag.outputs.tag }}
           tags: |
-            ghcr.io/oolunar/docbot:latest
-            ghcr.io/oolunar/docbot:${{ steps.previoustag.outputs.tag }}
+            ghcr.io/plerx2493/docbot:latest
+            ghcr.io/plerx2493/docbot:${{ steps.previoustag.outputs.tag }}

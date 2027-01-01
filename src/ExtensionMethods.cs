@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading.Tasks;
 using Microsoft.CSharp;
 
 namespace OoLunar.DocBot
@@ -29,6 +30,16 @@ namespace OoLunar.DocBot
         ];
 
         public static string TrimLength(this string value, int length) => value.Length > length ? $"{value[..(length - 1)].Trim()}…" : value;
+
+        /// <summary>
+        /// Reads both output streams of a process. Call this before waiting for the process to exit, otherwise the process may block on a full pipe.
+        /// </summary>
+        public static async Task<string> ReadOutputAsync(this Process process)
+        {
+            // The dotnet CLI writes build errors to stdout, not stderr.
+            string[] output = await Task.WhenAll(process.StandardOutput.ReadToEndAsync(), process.StandardError.ReadToEndAsync());
+            return string.Join('\n', output.Where(text => !string.IsNullOrWhiteSpace(text))).Trim();
+        }
 
         public static string GetFullName(this MemberInfo memberInfo) => memberInfo switch
         {

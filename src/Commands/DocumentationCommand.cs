@@ -13,7 +13,6 @@ using DSharpPlus.Commands.Trees.Metadata;
 using DSharpPlus.Entities;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using OoLunar.DocBot.Interactivity;
 using OoLunar.DocBot.Interactivity.Moments.Pagination;
 
 namespace OoLunar.DocBot.Commands
@@ -22,12 +21,10 @@ namespace OoLunar.DocBot.Commands
     {
         private readonly ILogger<DocumentationCommand> _logger;
         private readonly DocumentationProvider _documentationProvider;
-        private readonly Procrastinator _procrastinator;
 
-        public DocumentationCommand(DocumentationProvider documentationProvider, Procrastinator procrastinator, ILogger<DocumentationCommand>? logger = null)
+        public DocumentationCommand(DocumentationProvider documentationProvider, ILogger<DocumentationCommand>? logger = null)
         {
             _documentationProvider = documentationProvider;
-            _procrastinator = procrastinator;
             _logger = logger ?? NullLoggerFactory.Instance.CreateLogger<DocumentationCommand>();
         }
 

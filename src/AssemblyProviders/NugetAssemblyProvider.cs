@@ -68,18 +68,19 @@ namespace OoLunar.DocBot.AssemblyProviders
                 ProcessStartInfo startInfo = new()
                 {
                     FileName = "dotnet",
-                    Arguments = $"publish {Path.Combine(assemblyPath, "OoLunar.DocBot.csproj")} --framework {TARGET_FRAMEWORK}",
+                    Arguments = $"publish {Path.Combine(assemblyPath, "OoLunar.DocBot.csproj")} --framework {TARGET_FRAMEWORK} -nodeReuse:false",
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
                     UseShellExecute = false,
                 };
 
                 Process process = Process.Start(startInfo)!;
+                Task<string> output = process.ReadOutputAsync();
                 await process.WaitForExitAsync();
                 if (process.ExitCode != 0)
                 {
                     _logger.LogError("Failed to restore packages.");
-                    _logger.LogError("{Error}", process.StandardError.ReadToEnd());
+                    _logger.LogError("{Error}", await output);
                     return Enumerable.Empty<Assembly>();
                 }
 
@@ -132,11 +133,12 @@ namespace OoLunar.DocBot.AssemblyProviders
             };
 
             Process process = Process.Start(startInfo)!;
+            Task<string> output = process.ReadOutputAsync();
             await process.WaitForExitAsync();
             if (process.ExitCode != 0)
             {
                 _logger.LogError("Failed to add package {PackageId} to {Directory}.", packageId, dir);
-                _logger.LogError("{Error}", process.StandardError.ReadToEnd());
+                _logger.LogError("{Error}", await output);
             }
         }
 
