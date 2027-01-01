@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 logs/
 res/config.debug.json
 .env
+
+# Default clone location of the Git assembly provider
+/libs/

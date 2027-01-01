@@ -3,9 +3,7 @@ ARG VERSION=1.0.0
 WORKDIR /src
 
 COPY . .
-RUN apk add git \
-    && git submodule update --init --recursive \
-    && sed -i "s/<Version>.*<\/Version>/<Version>${VERSION}<\/Version>/" src/DocBot.csproj \
+RUN sed -i "s/<Version>.*<\/Version>/<Version>${VERSION}<\/Version>/" src/DocBot.csproj \
     && dotnet publish -c Release -r linux-musl-x64
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0-alpine
