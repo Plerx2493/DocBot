@@ -84,7 +84,7 @@ namespace OoLunar.DocBot.AssemblyProviders
             ProcessStartInfo startInfo = new()
             {
                 FileName = "dotnet",
-                Arguments = $"publish --framework {ThisAssembly.Project.TargetFramework} -c Debug -p:GenerateDocumentationFile=true",
+                Arguments = $"publish --framework {ThisAssembly.Project.TargetFramework} -c Debug -p:GenerateDocumentationFile=true -nodeReuse:false",
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
@@ -93,14 +93,15 @@ namespace OoLunar.DocBot.AssemblyProviders
             };
 
             Process process = Process.Start(startInfo)!;
+            Task<string> output = process.ReadOutputAsync();
             try
             {
-                CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromSeconds(10));
+                CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromSeconds(30));
                 await process.WaitForExitAsync(cancellationTokenSource.Token);
             }
             catch (TaskCanceledException)
             {
-                _logger.LogWarning("Failed to build project {ProjectName} within 10 seconds.", projectFile);
+                _logger.LogWarning("Failed to build project {ProjectName} within 30 seconds.", projectFile);
                 process.Kill();
                 return await BuildProjectAsync(projectFile);
             }
@@ -108,7 +109,7 @@ namespace OoLunar.DocBot.AssemblyProviders
             if (process.ExitCode != 0)
             {
                 _logger.LogError("Failed to build project {ProjectName}.", projectFile);
-                _logger.LogError("{Error}", process.StandardError.ReadToEnd());
+                _logger.LogError("{Error}", await output);
                 return null;
             }
 
