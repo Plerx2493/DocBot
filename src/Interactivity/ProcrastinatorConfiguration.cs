@@ -1,10 +1,6 @@
 using System;
 using System.Collections.Generic;
-using OoLunar.DocBot.Interactivity.Moments.Choose;
-using OoLunar.DocBot.Interactivity.Moments.Confirm;
 using OoLunar.DocBot.Interactivity.Moments.Pagination;
-using OoLunar.DocBot.Interactivity.Moments.Pick;
-using OoLunar.DocBot.Interactivity.Moments.Prompt;
 
 namespace OoLunar.DocBot.Interactivity
 {
@@ -13,11 +9,7 @@ namespace OoLunar.DocBot.Interactivity
         public TimeSpan DefaultTimeout { get; init; } = TimeSpan.FromSeconds(30);
         public Dictionary<Type, IComponentCreator> ComponentCreators { get; init; } = new()
         {
-            { typeof(IChooseComponentCreator), new ChooseDefaultComponentCreator() },
-            { typeof(IConfirmComponentCreator), new ConfirmDefaultComponentCreator() },
-            { typeof(IPaginationComponentCreator), new PaginationDefaultComponentCreator() },
-            { typeof(IPickComponentCreator), new PickDefaultComponentCreator() },
-            { typeof(IPromptComponentCreator), new PromptDefaultComponentCreator() }
+            { typeof(IPaginationComponentCreator), new PaginationDefaultComponentCreator() }
         };
 
         public TComponentCreator GetComponentCreatorOrDefault<TComponentCreator, TDefaultComponentCreator>()

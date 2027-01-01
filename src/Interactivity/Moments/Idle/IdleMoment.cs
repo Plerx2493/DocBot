@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using DSharpPlus.Entities;
@@ -14,47 +13,6 @@ namespace OoLunar.DocBot.Interactivity.Moments.Idle
         public DiscordMessage? Message { get; set; }
 
         public abstract ValueTask HandleAsync(Procrastinator procrastinator, DiscordInteraction interaction);
-        public virtual async ValueTask TimedOutAsync(Procrastinator procrastinator)
-        {
-            // If there's a message attached, disable all components related to the data
-            if (Message is not null
-                && Message.Components is not null
-                && Message.Components.Count != 0)
-            {
-                DiscordMessageBuilder messageBuilder = new(Message);
-
-                // Clear the components cause we're going to copy them over.
-                // Copying is necessary due to DisableComponent's behavior, see impl.
-                messageBuilder.ClearComponents();
-                messageBuilder.AddActionRowComponents(DisableComponents(Id.ToString(), Message.Components));
-
-                // Disable the component
-                await Message.ModifyAsync(messageBuilder);
-            }
-        }
-
-        private static IEnumerable<DiscordComponent> DisableComponents(string id, IEnumerable<DiscordComponent> components)
-        {
-            foreach (DiscordComponent component in components)
-            {
-                if (component is DiscordActionRowComponent row)
-                {
-                    yield return new DiscordActionRowComponent(DisableComponents(id, row.Components));
-                }
-                // If the component is not related to the data, ignore it.
-                else if (!component.CustomId.StartsWith(id, StringComparison.Ordinal))
-                {
-                    yield return component;
-                }
-                else if (component is DiscordButtonComponent button)
-                {
-                    yield return button.Disable();
-                }
-                else if (component is DiscordSelectComponent select)
-                {
-                    yield return new DiscordSelectComponent(select.CustomId, select.Placeholder, select.Options, true, select.MinimumSelectedValues ?? 1, select.MaximumSelectedValues ?? 1);
-                }
-            }
-        }
+        public abstract ValueTask TimedOutAsync(Procrastinator procrastinator);
     }
 }
